@@ -1,0 +1,20 @@
+# IDE & local tooling
+.idea/
+*.iml
+.vscode/
+.github/modernize/
+
+# Local Maven cache
+.m2/
+
+# Runtime uploads (do not commit user files)
+uploads/
+Backend/uploads/
+
+# Backend build & local secrets
+Backend/target/
+Backend/.env
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
