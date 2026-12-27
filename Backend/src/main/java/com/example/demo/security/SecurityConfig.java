@@ -37,7 +37,6 @@ public class SecurityConfig {
         this.userDetailsService = userDetailsService;
     }
 
-    // Static so UserService can inject PasswordEncoder without creating a bean cycle via CustomUserDetailsService.
     @Bean
     public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -78,7 +77,6 @@ public class SecurityConfig {
             CorsConfigurationSource corsConfigurationSource,
             AuthenticationManager authenticationManager) throws Exception {
         return http
-                // Stateless Bearer JWTs are sent in Authorization headers, not cookies, so CSRF doesn't apply.
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -94,7 +92,6 @@ public class SecurityConfig {
                                 "/api/auth/login")
                         .permitAll()
                         .anyRequest().authenticated())
-                // Anchor before UsernamePasswordAuthenticationFilter so JWT auth runs before anonymous/authorization filters.
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

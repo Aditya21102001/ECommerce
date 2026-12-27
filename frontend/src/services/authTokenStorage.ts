@@ -17,7 +17,6 @@ export function getAccessTokenExpiration(token: string): number | null {
     .padEnd(Math.ceil(encodedPayload.length / 4) * 4, '=')
 
   try {
-    // This only expires the local UI session; Spring Security validates the JWT.
     const bytes = Uint8Array.from(atob(base64Payload), (character) =>
       character.charCodeAt(0),
     )

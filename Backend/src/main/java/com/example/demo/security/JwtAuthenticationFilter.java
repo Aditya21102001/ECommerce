@@ -41,8 +41,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             JwtService.TokenIdentity identity = jwtService.validateAndExtractIdentity(token);
             String email = identity.email();
-            // Skip if already authenticated (e.g. by another filter or test context),
-            // and re-check tokenVersion + active flag against the DB for instant revocation.
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
                 if (userDetails instanceof AppUserPrincipal appUserPrincipal

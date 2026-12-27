@@ -119,7 +119,6 @@ const resolvedType = computed(() => (isPassword.value && showPassword.value ? 't
 </template>
 
 <style scoped>
-/* Hide Edge/IE built-in password reveal & clear icons so users don't see duplicate buttons. */
 .password-input::-ms-reveal,
 .password-input::-ms-clear {
   display: none;

@@ -43,8 +43,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-// Note: users, sellers, and categories return Spring Page<T> directly (normalized on the frontend);
-// products, orders, commissions, and earnings wrap results in PageResponse<T>.
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")

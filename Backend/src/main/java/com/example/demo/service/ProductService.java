@@ -103,7 +103,6 @@ public class ProductService {
     public void deleteProduct(String sellerEmail, Long productId) {
         sellerManagementService.requireApprovedActiveSeller(sellerEmail);
         Product product = requireEditableProduct(sellerEmail, productId);
-        // Soft-delete so historical order_items keep their foreign key intact.
         product.setStatus(ProductStatus.INACTIVE);
         productRepository.save(product);
     }
@@ -176,7 +175,6 @@ public class ProductService {
         if (!isPurchasable(product)) throw ApiException.productUnavailable();
     }
 
-    // Re-read committed stock under a row lock because CartItem may already have cached an older Product instance.
     @Transactional
     public Product lockAndDecrementStock(Product product, int quantity) {
         entityManager.refresh(product, LockModeType.PESSIMISTIC_WRITE);
@@ -251,10 +249,8 @@ public class ProductService {
         if (file.getSize() > MAX_IMAGE_SIZE_BYTES) throw ApiException.badRequest("Product images must not exceed 5 MB");
         try {
             byte[] content = file.getBytes();
-            // Validate file magic bytes rather than trusting the uploaded extension or Content-Type header.
             String fileName = UUID.randomUUID() + detectExtension(content);
             Path destination = storageRoot.resolve(fileName).normalize();
-            // Guard against path traversal before writing to disk.
             if (!destination.getParent().equals(storageRoot)) throw ApiException.imageStorageFailed();
             Files.write(destination, content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             return "/media/product-images/" + fileName;

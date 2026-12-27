@@ -61,7 +61,6 @@ export function installAuthInterceptors(): void {
         return Promise.reject(error)
       }
 
-      // Ignore a late 401 from a request that used an older token after the user signed in again.
       const currentToken = readStoredAuthToken()
       const sentToken = error.config?.headers.get('Authorization')
       if (sentToken && (!currentToken || sentToken !== currentToken.tokenType + ' ' + currentToken.token)) {

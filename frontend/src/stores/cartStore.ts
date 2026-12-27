@@ -224,7 +224,6 @@ export const useCartStore = defineStore('cart', {
     },
 
     clearCart(): void {
-      // Bump sessionVersion so in-flight requests from the previous session can't overwrite cleared state.
       this.sessionVersion += 1
       cartLoadRequest = null
       this.cart = null

@@ -81,7 +81,6 @@ public class OrderService {
             throw ApiException.conflict("Save a complete delivery address in your profile before checkout");
         }
 
-        // Lock products in ascending ID order so concurrent checkouts with overlapping items can't deadlock.
         cartItems.sort(Comparator.comparing(item -> item.getProduct().getId()));
         for (CartItem item : cartItems) {
             productService.lockAndDecrementStock(item.getProduct(), item.getQuantity());
@@ -206,7 +205,6 @@ public class OrderService {
                         orderId, sellerEmail, OrderType.SELLER_SUBORDER)
                 .orElseThrow(() -> ApiException.notFound("Order"));
 
-        // Refresh under the write lock so we validate the latest committed status, not Hibernate's L1 cache.
         entityManager.refresh(sellerOrder, LockModeType.PESSIMISTIC_WRITE);
         OrderStatus expectedNextStatus = switch (sellerOrder.getStatus()) {
             case PLACED -> OrderStatus.CONFIRMED;
@@ -312,7 +310,6 @@ public class OrderService {
         if (sellerOrders.stream().noneMatch(order -> order.getPaymentStatus() == PaymentStatus.PENDING)) {
             checkout.setPaymentStatus(checkout.getTotalAmount().signum() == 0 ? PaymentStatus.CANCELLED : PaymentStatus.PAID);
         }
-        // Check CANCELLED before DELIVERED so a mix of cancelled and delivered suborders stays PARTIALLY_CANCELLED.
         if (sellerOrders.stream().allMatch(order -> order.getStatus() == OrderStatus.CANCELLED)) {
             checkout.setPaymentStatus(PaymentStatus.CANCELLED);
             checkout.setStatus(OrderStatus.CANCELLED);

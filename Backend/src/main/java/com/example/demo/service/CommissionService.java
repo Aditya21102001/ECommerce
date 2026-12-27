@@ -91,7 +91,6 @@ public class CommissionService {
             earning.setSeller(item.getSeller());
             earning.setGrossAmount(item.getLineTotal());
             earning.setCommissionAmount(commissionAmount);
-            // Derive net from gross - commission so the two always sum back to gross with no rounding drift.
             earning.setNetAmount(item.getLineTotal().subtract(commissionAmount));
             earning.setCurrency(sellerOrder.getCurrency());
             earning.setStatus(SellerEarningStatus.AVAILABLE);
